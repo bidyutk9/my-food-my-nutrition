@@ -1,93 +1,168 @@
 (() => {
+  "use strict";
+
   const $ = (id) => document.getElementById(id);
-  let currentLanguage = localStorage.getItem("mfm_language") || "as";
-  let selectedPath = "everyday";
   const translations = window.APP_TRANSLATIONS;
+  const languageSelect = $("languageSelect");
+  const form = $("profileForm");
+  const results = $("results");
+  const formMessage = $("formMessage");
+  const STORAGE_PROFILE = "mfm_profile";
+  const STORAGE_LANGUAGE = "mfm_language";
+
+  function currentLanguage() {
+    return translations[languageSelect.value] ? languageSelect.value : "as";
+  }
 
   function applyLanguage(language) {
-    currentLanguage = language;
-    localStorage.setItem("mfm_language", language);
-    document.documentElement.lang = language;
-    $("languageSelect").value = language;
+    const selectedLanguage = translations[language] ? language : "as";
+    const t = translations[selectedLanguage];
+
+    document.documentElement.lang = selectedLanguage;
+    languageSelect.value = selectedLanguage;
+
     document.querySelectorAll("[data-i18n]").forEach((element) => {
-      const key = element.dataset.i18n;
-      const value = translations[language]?.[key];
-      if (value) element.textContent = value;
+      const key = element.getAttribute("data-i18n");
+      if (Object.prototype.hasOwnProperty.call(t, key)) {
+        element.textContent = t[key];
+      }
     });
+
+    // Placeholders are translated here as well as being defined in translations.js.
+    // This prevents Assamese examples from remaining visible in English mode.
+    $("age").placeholder = t.agePlaceholder;
+    $("weight").placeholder = t.weightPlaceholder;
+    $("height").placeholder = t.heightPlaceholder;
+
+    document.title = `${t.brandName} | BIDYUTSCREATIONS`;
+
+    try {
+      localStorage.setItem(STORAGE_LANGUAGE, selectedLanguage);
+    } catch (error) {
+      // The app remains usable if browser storage is unavailable.
+    }
+
+    if (results.dataset.hasResult === "true") {
+      const saved = readProfile();
+      if (saved) renderResults(saved, false);
+    }
   }
 
-  function showPage(pageId) {
-    document.querySelectorAll(".page").forEach(page => page.classList.toggle("active", page.id === pageId));
-    document.querySelectorAll(".nav-btn").forEach(button => button.classList.toggle("active", button.dataset.page === pageId));
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  function readProfile() {
+    try {
+      const raw = localStorage.getItem(STORAGE_PROFILE);
+      return raw ? JSON.parse(raw) : null;
+    } catch (error) {
+      return null;
+    }
   }
 
-  document.querySelectorAll(".nav-btn").forEach(button => {
-    button.addEventListener("click", () => showPage(button.dataset.page));
+  function saveProfile(profile) {
+    try {
+      localStorage.setItem(STORAGE_PROFILE, JSON.stringify(profile));
+    } catch (error) {
+      // Saving is optional; calculation still works.
+    }
+  }
+
+  function calculate(profile) {
+    const sexAdjustment = profile.sex === "male" ? 5 : -161;
+    const bmr = (10 * profile.weight) + (6.25 * profile.height) - (5 * profile.age) + sexAdjustment;
+    const tdee = bmr * profile.activity;
+    let target = tdee;
+
+    if (profile.goal === "lose") target = tdee - 300;
+    if (profile.goal === "gain") target = tdee + 200;
+
+    return {
+      bmr: Math.round(bmr),
+      tdee: Math.round(tdee),
+      target: Math.max(1200, Math.round(target))
+    };
+  }
+
+  function renderResults(profile, showSavedMessage = true) {
+    const t = translations[currentLanguage()];
+    const values = calculate(profile);
+
+    results.dataset.hasResult = "true";
+    results.className = "results-content";
+    results.innerHTML = `
+      <div class="result-number">
+        <span>${t.dailyCalories}</span>
+        <strong>${values.target.toLocaleString(currentLanguage())}</strong>
+        <small>${t.kcal}</small>
+      </div>
+      <div class="metric-grid">
+        <div class="metric"><span>${t.maintenance}</span><strong>${values.tdee.toLocaleString(currentLanguage())}</strong></div>
+        <div class="metric"><span>${t.bmr}</span><strong>${values.bmr.toLocaleString(currentLanguage())}</strong></div>
+      </div>
+      <p class="muted" style="font-size:12px;margin-top:12px">${t.activityNeed}: ${values.tdee.toLocaleString(currentLanguage())} ${t.kcal}</p>
+    `;
+
+    formMessage.textContent = showSavedMessage ? t.saved : "";
+  }
+
+  function getFormProfile() {
+    return {
+      age: Number($("age").value),
+      sex: $("sex").value,
+      weight: Number($("weight").value),
+      height: Number($("height").value),
+      activity: Number($("activity").value),
+      goal: $("goal").value,
+      lifestyle: $("lifestyle").value
+    };
+  }
+
+  function validProfile(profile) {
+    return Number.isFinite(profile.age) && profile.age >= 15 && profile.age <= 100 &&
+      Number.isFinite(profile.weight) && profile.weight >= 25 && profile.weight <= 300 &&
+      Number.isFinite(profile.height) && profile.height >= 100 && profile.height <= 230;
+  }
+
+  function fillForm(profile) {
+    if (!profile) return;
+    $("age").value = profile.age ?? "";
+    $("sex").value = profile.sex ?? "male";
+    $("weight").value = profile.weight ?? "";
+    $("height").value = profile.height ?? "";
+    $("activity").value = String(profile.activity ?? 1.55);
+    $("goal").value = profile.goal ?? "maintain";
+    $("lifestyle").value = profile.lifestyle ?? "everyday";
+  }
+
+  languageSelect.addEventListener("change", () => {
+    applyLanguage(languageSelect.value);
   });
 
-  document.querySelectorAll(".path-card").forEach(card => {
-    card.addEventListener("click", () => {
-      selectedPath = card.dataset.profile;
-      document.querySelectorAll(".path-card").forEach(item => item.classList.toggle("selected", item === card));
-      const goalMap = { everyday: "maintain", weight: "lose", fitness: "muscle", athlete: "performance", vegetarian: "maintain", older: "maintain" };
-      $("goal").value = goalMap[selectedPath] || "maintain";
-      showPage("profile");
-    });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const profile = getFormProfile();
+    const t = translations[currentLanguage()];
+
+    if (!validProfile(profile)) {
+      formMessage.textContent = t.validation;
+      return;
+    }
+
+    saveProfile(profile);
+    renderResults(profile, true);
   });
 
-  $("languageSelect").addEventListener("change", event => applyLanguage(event.target.value));
   $("year").textContent = new Date().getFullYear();
 
-  $("profileForm").addEventListener("submit", event => {
-    event.preventDefault();
-    const age = Number($("age").value);
-    const weight = Number($("weight").value);
-    const height = Number($("height").value);
-    const sex = $("sex").value;
-    const activity = Number($("activityLevel").value);
-    const goal = $("goal").value;
-
-    if (!Number.isFinite(age) || !Number.isFinite(weight) || !Number.isFinite(height)) return;
-    // Mifflin-St Jeor estimate; intended for adults and general educational use.
-    const bmr = 10 * weight + 6.25 * height - 5 * age + (sex === "male" ? 5 : -161);
-    const tdee = bmr * activity;
-    let target = tdee;
-    if (goal === "lose") target = tdee - 300;
-    if (goal === "gain" || goal === "muscle") target = tdee + 200;
-    // For sports performance, do not automatically add calories without training context.
-    if (goal === "performance") target = tdee;
-
-    const labels = translations[currentLanguage];
-    $("profileResult").classList.remove("hidden");
-    $("profileResult").innerHTML = `
-      <h3>${escapeHtml(labels.resultTitle)}</h3>
-      <div class="result-grid">
-        <div class="metric"><small>${escapeHtml(labels.bmr)}</small><strong>${Math.round(bmr).toLocaleString()} </strong><small>${escapeHtml(labels.kcal)}</small></div>
-        <div class="metric"><small>${escapeHtml(labels.tdee)}</small><strong>${Math.round(tdee).toLocaleString()}</strong><small>${escapeHtml(labels.kcal)}</small></div>
-        <div class="metric"><small>${escapeHtml(labels.target)}</small><strong>${Math.round(target).toLocaleString()}</strong><small>${escapeHtml(labels.kcal)}</small></div>
-      </div>
-      <p class="muted">${escapeHtml(labels.resultNote)}</p>`;
-    localStorage.setItem("mfm_profile", JSON.stringify({ age, weight, height, sex, activity, goal, selectedPath }));
-  });
-
-  function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, character => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    })[character]);
+  let preferredLanguage = "as";
+  try {
+    preferredLanguage = localStorage.getItem(STORAGE_LANGUAGE) || "as";
+  } catch (error) {
+    preferredLanguage = "as";
   }
+  applyLanguage(preferredLanguage);
 
-  const savedProfile = localStorage.getItem("mfm_profile");
-  if (savedProfile) {
-    try {
-      const profile = JSON.parse(savedProfile);
-      $("age").value = profile.age || "";
-      $("weight").value = profile.weight || "";
-      $("height").value = profile.height || "";
-      $("sex").value = profile.sex || "male";
-      $("activityLevel").value = String(profile.activity || 1.2);
-      $("goal").value = profile.goal || "maintain";
-    } catch (_) { localStorage.removeItem("mfm_profile"); }
+  const existingProfile = readProfile();
+  if (existingProfile && validProfile(existingProfile)) {
+    fillForm(existingProfile);
+    renderResults(existingProfile, false);
   }
-  applyLanguage(currentLanguage);
 })();
