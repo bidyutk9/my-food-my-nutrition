@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#176b50">
+  <title>মোৰ খাদ্য, মোৰ পুষ্টি | My Food, My Nutrition</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="My Food, My Nutrition home">
+      <span class="brand-mark">🌿</span>
+      <span><strong data-i18n="appName">মোৰ খাদ্য, মোৰ পুষ্টি</strong><small>BIDYUTSCREATIONS</small></span>
+    </a>
+    <label class="language-picker">
+      <span class="sr-only" data-i18n="language">Language</span>
+      <select id="languageSelect" aria-label="Select language">
+        <option value="as">অসমীয়া</option>
+        <option value="hi">हिन्दी</option>
+        <option value="en">English</option>
+      </select>
+    </label>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow" data-i18n="eyebrow">YOUR FOOD. YOUR NUTRITION.</p>
+        <h1 data-i18n="heroTitle">আপুনি কি খায়, কিমান পুষ্টি পায় জানক</h1>
+        <p data-i18n="heroText">দৈনন্দিন খাদ্যৰ পৰা পোৱা কেলৰি আৰু পুষ্টিৰ হিচাপ সহজে বুজি লওক।</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">🥗</div>
+    </section>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      <button class="nav-btn active" data-page="overview" data-i18n="navOverview">Overview</button>
+      <button class="nav-btn" data-page="profile" data-i18n="navProfile">My Profile</button>
+      <button class="nav-btn" data-page="food" data-i18n="navFood">Food Diary</button>
+      <button class="nav-btn" data-page="activity" data-i18n="navActivity">Activity</button>
+    </nav>
+
+    <section id="overview" class="page active">
+      <div class="section-heading">
+        <div><p class="eyebrow" data-i18n="startHere">START HERE</p><h2 data-i18n="choosePath">এই সঁজুলিটো কেনেকৈ ব্যৱহাৰ কৰিব</h2></div>
+      </div>
+      <p class="muted" data-i18n="choosePathText">আপোনাৰ জীৱনশৈলী বা লক্ষ্য বাছনি কৰক। একেটা সঁজুলি সকলোৰে বাবে।</p>
+      <div class="path-grid">
+        <button class="path-card" data-profile="everyday"><span>🏡</span><strong data-i18n="everyday">সাধাৰণ দৈনন্দিন জীৱন</strong><small data-i18n="everydayDesc">ঘৰ, পঢ়া-শুনা বা অফিচৰ কাম</small></button>
+        <button class="path-card" data-profile="weight"><span>⚖️</span><strong data-i18n="weight">ওজন নিয়ন্ত্ৰণ</strong><small data-i18n="weightDesc">ওজন কমোৱা বা বঢ়োৱা</small></button>
+        <button class="path-card" data-profile="fitness"><span>🏋️</span><strong data-i18n="fitness">জিম আৰু ফিটনেছ</strong><small data-i18n="fitnessDesc">শক্তি, পেশী আৰু ফিটনেছ</small></button>
+        <button class="path-card" data-profile="athlete"><span>🏃</span><strong data-i18n="athlete">খেলুৱৈ আৰু ক্ৰীড়াবিদ</strong><small data-i18n="athleteDesc">প্ৰশিক্ষণ আৰু খেলৰ বাবে</small></button>
+        <button class="path-card" data-profile="vegetarian"><span>🥬</span><strong data-i18n="vegetarian">নিৰামিষ খাদ্য</strong><small data-i18n="vegetarianDesc">উদ্ভিদ-ভিত্তিক খাদ্যৰ পুষ্টি</small></button>
+        <button class="path-card" data-profile="older"><span>🚶</span><strong data-i18n="older">সক্ৰিয় বয়োজ্যেষ্ঠ</strong><small data-i18n="olderDesc">বয়স অনুসৰি পুষ্টিৰ তথ্য</small></button>
+      </div>
+      <div class="notice"><strong data-i18n="howItWorks">ই কেনেকৈ কাম কৰিব?</strong><p data-i18n="howText">প্ৰথমে নিজৰ তথ্য দিয়ক, তাৰ পিছত দিনটোৰ খাদ্য যোগ কৰক। সঁজুলিটোৱে খাদ্যৰ পুষ্টি আৰু আপোনাৰ আনুমানিক দৈনিক প্ৰয়োজন তুলনা কৰিব।</p></div>
+      <div class="disclaimer" data-i18n="disclaimer">এই সঁজুলিৰ ফলাফল সাধাৰণ তথ্য আৰু আনুমানিক হিচাপৰ বাবে। ই চিকিৎসা বা ব্যক্তিগত ডায়েট পৰামৰ্শৰ বিকল্প নহয়।</div>
+    </section>
+
+    <section id="profile" class="page">
+      <div class="section-heading"><div><p class="eyebrow" data-i18n="yourDetails">YOUR DETAILS</p><h2 data-i18n="profileTitle">আপোনাৰ প্ৰফাইল</h2></div></div>
+      <form id="profileForm" class="panel">
+        <div class="form-grid">
+          <label><span data-i18n="age">বয়স (বছৰ)</span><input id="age" type="number" min="18" max="100" placeholder="উদাহৰণ: ৩০" required></label>
+          <label><span data-i18n="sex">লিংগ</span><select id="sex" required><option value="male" data-i18n="male">পুৰুষ</option><option value="female" data-i18n="female">মহিলা</option></select></label>
+          <label><span data-i18n="weightKg">ওজন (কিলোগ্ৰাম)</span><input id="weight" type="number" min="30" max="300" step="0.1" placeholder="উদাহৰণ: ৬৫" required></label>
+          <label><span data-i18n="heightCm">উচ্চতা (চেণ্টিমিটাৰ)</span><input id="height" type="number" min="120" max="230" placeholder="উদাহৰণ: ১৬৫" required></label>
+          <label class="full"><span data-i18n="activityLevel">দৈনন্দিন সক্ৰিয়তাৰ স্তৰ</span><select id="activityLevel"><option value="1.2" data-i18n="sedentary">কম সক্ৰিয় — বেছিভাগ সময় বহি থকা</option><option value="1.375" data-i18n="light">লঘু সক্ৰিয় — সপ্তাহত ১–৩ দিন</option><option value="1.55" data-i18n="moderate">মধ্যম সক্ৰিয় — সপ্তাহত ৩–৫ দিন</option><option value="1.725" data-i18n="very">অধিক সক্ৰিয় — সপ্তাহত ৬–৭ দিন</option><option value="1.9" data-i18n="extra">অতি অধিক সক্ৰিয় / কঠিন শাৰীৰিক কাম</option></select></label>
+          <label class="full"><span data-i18n="goal">আপোনাৰ লক্ষ্য</span><select id="goal"><option value="maintain" data-i18n="maintain">ওজন বজাই ৰখা</option><option value="lose" data-i18n="lose">ওজন কমোৱা</option><option value="gain" data-i18n="gain">ওজন বঢ়োৱা</option><option value="muscle" data-i18n="muscle">পেশী গঠন / শক্তি বৃদ্ধি</option><option value="performance" data-i18n="performance">খেলৰ প্ৰদৰ্শন উন্নত কৰা</option></select></label>
+        </div>
+        <button class="primary-btn" type="submit" data-i18n="calculate">আনুমানিক প্ৰয়োজন গণনা কৰক</button>
+      </form>
+      <div id="profileResult" class="result-panel hidden" aria-live="polite"></div>
+    </section>
+
+    <section id="food" class="page">
+      <div class="section-heading"><div><p class="eyebrow" data-i18n="foodTracking">FOOD TRACKING</p><h2 data-i18n="foodTitle">মোৰ দৈনিক খাদ্য</h2></div></div>
+      <div class="notice"><strong data-i18n="comingSoon">পৰৱৰ্তী ধাপত আহি আছে</strong><p data-i18n="foodComing">ইয়াত ভাত, দাইল, শাক-পাচলি, মাছ, কণী, মাংস আৰু আন খাদ্য যোগ কৰি পৰিমাণ অনুসৰি পুষ্টিৰ হিচাপ কৰিব পাৰিব।</p></div>
+      <p class="muted" data-i18n="foodNote">খাদ্যৰ পৰিমাণ গ্ৰাম, বাটি, কাপ, টুকুৰা বা পৰিৱেশন হিচাপে দিয়াৰ সুবিধা যোগ কৰা হ'ব।</p>
+    </section>
+
+    <section id="activity" class="page">
+      <div class="section-heading"><div><p class="eyebrow" data-i18n="movement">MOVEMENT & EXERCISE</p><h2 data-i18n="activityTitle">মোৰ দৈনন্দিন কাম-কাজ আৰু ব্যায়াম</h2></div></div>
+      <div class="notice"><strong data-i18n="comingSoon">পৰৱৰ্তী ধাপত আহি আছে</strong><p data-i18n="activityComing">খোজ কঢ়া, দৌৰা, চাইকেল চলোৱা, জিম, যোগাসন আৰু খেলৰ প্ৰশিক্ষণৰ তথ্য যোগ কৰিব পাৰিব।</p></div>
+      <p class="muted" data-i18n="activityNote">দৈনিক সক্ৰিয়তাৰ স্তৰ আৰু নিৰ্দিষ্ট ব্যায়ামৰ কেলৰি পৃথকে দেখুওৱা হ'ব, যাতে একেটা ব্যায়াম দুবাৰ গণনা নহয়।</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <strong>BIDYUTSCREATIONS</strong>
+    <p data-i18n="tagline">Eat Smart • Stay Healthy • Live Better</p>
+    <small>Created by Bidyut Kalita · © <span id="year"></span> BIDYUTSCREATIONS</small>
+  </footer>
+  <script src="translations.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
